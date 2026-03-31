@@ -1,0 +1,29 @@
+services:
+  postgres-db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: pizzas-mdp
+      POSTGRES_USER: pizzas
+      POSTGRES_DB: pizzas-db
+    command: postgres -c 'max_connections=500'
+    ports:
+      - "5432:5432"
+  rabbitmq:
+    #    image: rabbitmq:4.2-management
+    image: deadtrickster/rabbitmq_prometheus:3.7-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+      - "15692:15692"
+    environment:
+      - RABBITMQ_DEFAULT_VHOST=pizzas
+  prometheus:
+    image: prom/prometheus:main
+    volumes:
+      - "./prometheus.yml:/etc/prometheus/prometheus.yml"
+    ports:
+      - "9090:9090"
+  grafana:
+    image: grafana/grafana:main-ubuntu
+    ports:
+      - "3000:3000"

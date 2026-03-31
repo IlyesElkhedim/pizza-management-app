@@ -1,0 +1,25 @@
+Norvégienne,tiw.is.pizza.entities.PizzaBaseCreme,mozzarella,saumon
+Raclette,tiw.is.pizza.entities.PizzaBaseCreme,mozzarella,jambon,pommes de terre,fromage à raclette
+Curry,tiw.is.pizza.entities.PizzaBaseCreme,mozzarella,escalope de poulet,pommes de terre,sauce curry,sauce gruyère
+Reine,tiw.is.pizza.entities.PizzaBaseCreme,mozzarella,oeuf,jambon,champignons
+Grecque,tiw.is.pizza.entities.PizzaBaseCreme,mozzarella,kebab,oignons,poivrons,pommes de terre
+Chèvre Miel,tiw.is.pizza.entities.PizzaBaseCreme,mozzarella,fromage de chèvre,miel
+Savoyarde,tiw.is.pizza.entities.PizzaBaseCreme,mozzarella,lardons,oignons,pommes de terre,fromage à tartiflette
+Boisée,tiw.is.pizza.entities.PizzaBaseCreme,mozzarella,escalope de poulet,poivrons,sauce gruyère
+Marguerita,tiw.is.pizza.entities.PizzaBaseCreme,mozzarella,origan,olives
+Jambon,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,jambon,olives
+4 fromages,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,fromage bleu,fromage de chèvre,emmental,olives
+Romaine,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,jambon,poivrons,olives
+Pêcheur,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,fruits de mer,oignons,origan,olives
+Kebab,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,kebab,oignons,poivrons
+Orientale,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,merguez,poivrons,olives
+Thonata,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,thon,oignons,olives
+Napolitaine,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,anchois,olives
+Mexicaine,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,viande hachée,piments,oignons
+Saumon,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,saumon,crème fraîche,olives
+Campione,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,viande hachée,oeuf,olives
+Chorizo,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,chorizo,olives
+Chèvre,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,fromage de chèvre,olives
+Barbecue,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,viande hachée,oignons
+Royale,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,jambon,champignons,oeuf,olives
+Végétarienne,tiw.is.pizza.entities.PizzaBaseTomate,mozzarella,olives,oignons,poivrons,champignons,tomates

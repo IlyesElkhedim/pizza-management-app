@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Facture</title>
+</head>
+<body>
+<h1>Facture numéro {{id}}</h1>
+<p>&Eacute;tablissements blablabla...</p>
+
+<h2>Client</h2>
+<ul>
+    <li>Numéro de client : {{command.customer.login}}</li>
+    <li>Nom : {{command.customer.name}}</li>
+</ul>
+
+<h2>Commande</h2>
+<p>Numéro de commande : {{command.id}}</p>
+
+<h3>Pizzas</h3>
+<table>
+    <tr>
+        <th>Nom</th>
+        <th>Prix</th>
+    </tr>
+{{#command.pizzas}}
+    <tr>
+        <td>{{name}}</td>
+        <td>{{price}}€</td>
+    </tr>
+{{/command.pizzas}}
+</table>
+
+<h2>Total</h2>
+<p>Prix H.T. : <span id="ht"></span>€</p>
+<p>TVA (20%) : <span id="tva"></span>€</p>
+<p><strong>Total TTC</strong> : <strong><span id="ttc">{{command.price}}</span>€</strong></p>
+</body>
+<script>
+    const ttc = parseFloat(document.getElementById("ttc").innerText);
+    const ht = ttc / 1.20;
+    const tva = ht * 0.20;
+    document.getElementById("tva").innerText = tva.toFixed(2);
+    document.getElementById("ht").innerText = ht.toFixed(2);
+</script>
+</html>

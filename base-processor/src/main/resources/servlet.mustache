@@ -1,0 +1,98 @@
+package {{packageName}};
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.ServletConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.PrintWriter;
+import tiw.is.annotations.Component;
+import tiw.is.web.server.IController;
+import tiw.is.web.server.IDirectory;
+
+@Component
+@WebServlet("{{servletUrl}}/*")
+public class {{servletClassName}} extends HttpServlet {
+    private final String CONTROLLER_NAME = "{{controllerName}}";
+    private final ObjectMapper mapper = new ObjectMapper();
+    private IDirectory directory;
+
+    @Override
+    public void init(ServletConfig config) throws ServletException {
+        super.init(config);
+        this.directory = (IDirectory) config.getServletContext().getAttribute("directory");
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        handleRequest(req, resp, "GET");
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        handleRequest(req, resp, "POST");
+    }
+
+    @Override
+    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        handleRequest(req, resp, "PUT");
+    }
+
+    @Override
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        handleRequest(req, resp, "DELETE");
+    }
+
+    private void handleRequest(HttpServletRequest req, HttpServletResponse resp, String httpMethod) throws IOException {
+        String pathInfo = req.getPathInfo();
+        if (pathInfo == null) {
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "Path is required");
+            return;
+        }
+
+        {{#allMethods}}
+        if ("{{path}}".equals(pathInfo) && "{{httpMethod}}".equals(httpMethod)) {
+            handle{{methodNameCap}}(req, resp);
+            return;
+        }
+        {{/allMethods}}
+
+        resp.sendError(HttpServletResponse.SC_NOT_FOUND, "Path not found: " + pathInfo);
+    }
+
+    {{#allMethods}}
+    private void handle{{methodNameCap}}(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        try {
+            IController controller = (IController) this.directory.lookup("/application/" + CONTROLLER_NAME);
+
+            if (controller == null) {
+                controller = (IController) this.directory.lookup("/application/" + CONTROLLER_NAME + "_Controller_Component");
+            }
+
+            if (controller == null) {
+                resp.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Controller not found: " + CONTROLLER_NAME);
+                return;
+            }
+
+            {{#isVoid}}
+            controller.process("{{methodName}}", java.util.Collections.emptyMap());
+            resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
+            {{/isVoid}}
+            {{^isVoid}}
+            Object result = controller.process("{{methodName}}", java.util.Collections.emptyMap());
+            resp.setContentType("application/json");
+            PrintWriter out = resp.getWriter();
+            out.println(mapper.writeValueAsString(result));
+            {{/isVoid}}
+        } catch (Exception e) {
+            e.printStackTrace();
+            resp.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, e.getMessage());
+        }
+    }
+
+    {{/allMethods}}
+}
+

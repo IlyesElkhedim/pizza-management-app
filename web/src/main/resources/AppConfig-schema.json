@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tiw-is.univ-lyon1.fr/config.schema.json",
+  "title": "AppConfig",
+  "description": "Server-side application configuration",
+  "type": "object",
+  "properties": {
+    "application-config": {
+      "type": "object",
+
+      "properties": {
+        "name": {
+          "description": "Name of the application",
+          "type": "string"
+        },
+        "controller-components": {
+          "description": "List of server controllers",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "data-components": {
+          "description": "List of server controllers",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "persistence-components": {
+          "description": "List of server controllers",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "controller-components"
+      ]
+    }
+  },
+  "$defs": {
+    "component": {
+      "type": "object",
+      "properties": {
+        "class-name": {
+          "type": "string"
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "factory-type": {
+          "type": "string"
+        },
+        "factory-method": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "class-name"
+      ]
+    }
+  }
+}

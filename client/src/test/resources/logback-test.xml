@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration>
+
+<configuration>
+    <import class="ch.qos.logback.classic.encoder.PatternLayoutEncoder"/>
+    <import class="ch.qos.logback.core.ConsoleAppender"/>
+    <import class="ch.qos.logback.classic.turbo.MarkerFilter"/>
+
+    <!-- Exemples de filtres basés sur des marqueurs (markers) -->
+    <!-- Il faut indiquer l'élément onMismatch uniquement pour le dernier filtre -->
+    <TurboFilter class="MarkerFilter">
+        <marker>THREAD_LIST</marker>
+        <onMatch>ACCEPT</onMatch>
+    </TurboFilter>
+
+    <TurboFilter class="MarkerFilter">
+        <marker>AMQP_CLIENT</marker>
+        <onMatch>ACCEPT</onMatch>
+    </TurboFilter>
+
+    <TurboFilter class="MarkerFilter">
+        <marker>COMMAND_PROCESSING</marker>
+        <onMatch>ACCEPT</onMatch>
+        <onMismatch>ACCEPT</onMismatch>
+    </TurboFilter>
+
+    <appender name="STDOUT" class="ConsoleAppender">
+        <encoder class="PatternLayoutEncoder">
+            <pattern>%d{HH:mm:ss.SSS} [%marker] [%thread] %-5level %logger{36} -%kvp- %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- configuration pour tous les packages (y compris les dépendances : laisser level="WARN" même si c'est en rouge dans l'IDE) -->
+    <root level="WARN">
+        <appender-ref ref="STDOUT"/>
+    </root>
+    <!-- configuration du package tiw.is et des sous-packages associés -->
+    <!-- C'est ce niveau qu'il faut modifier pour augmenter / diminuer le niveau de filtrage pour l'application -->
+    <logger name="tiw.is" level="WARN"> </logger>
+</configuration>

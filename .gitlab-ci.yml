@@ -1,0 +1,40 @@
+# Maven configuration from https://gitlab.com/gitlab-org/gitlab-ce/blob/master/lib/gitlab/ci/templates/Maven.gitlab-ci.yml
+variables:
+  # MAVEN_OPTS : options globales pour Maven
+  MAVEN_OPTS: "-Dhttps.protocols=TLSv1.2 -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN -Dorg.slf4j.simpleLogger.showDateTime=true -Djava.awt.headless=true"
+
+  # MAVEN_CLI_OPTS : options passées directement à la commande `mvn`
+  MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version -DinstallAtEnd=true -DdeployAtEnd=true -s $CI_PROJECT_DIR/ci_settings.xml"
+
+  # Variables de proxy pour le réseau universitaire
+  HTTP_PROXY: "http://proxy.univ-lyon1.fr:3128"
+  http_proxy: "http://proxy.univ-lyon1.fr:3128"
+  HTTPS_PROXY: "http://proxy.univ-lyon1.fr:3128"
+  https_proxy: "http://proxy.univ-lyon1.fr:3128"
+  NO_PROXY: "localhost,127.0.0.1,forge.univ-lyon1.fr,docker"  # liste des adresses à exclure du proxy
+
+
+# Cache downloaded dependencies and plugins between builds.
+# To keep cache across branches add 'key: "$CI_JOB_NAME"'
+cache:
+  paths:
+    - .m2/repository # Chemin du dépôt Maven local à mettre en cache
+
+stages:
+  - sonarqube-check
+
+sonarqube-check:
+  stage: sonarqube-check
+  image: maven:3.9-eclipse-temurin-21-alpine
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
+    GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+    SONAR_HOST_URL: "$SONAR_HOST_URL"
+    SONAR_TOKEN: "$SONAR_TOKEN"
+  cache:
+    key: "$CI_JOB_NAME" 
+    paths:
+      - .sonar/cache
+  script:
+    - mvn $MAVEN_CLI_OPTS verify sonar:sonar
+  allow_failure: true

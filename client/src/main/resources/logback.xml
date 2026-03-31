@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration>
+
+<configuration>
+    <import class="ch.qos.logback.classic.encoder.PatternLayoutEncoder"/>
+    <import class="ch.qos.logback.core.ConsoleAppender"/>
+    <import class="ch.qos.logback.classic.turbo.MarkerFilter"/>
+
+    <!-- Exemples de filtres basés sur des marqueurs (markers) -->
+    <!-- Il faut indiquer l'élément onMismatch uniquement pour le dernier filtre. Ou pas. -->
+    <TurboFilter class="MarkerFilter">
+        <marker>THREAD_LIST</marker>
+        <onMatch>DENY</onMatch>
+    </TurboFilter>
+
+    <TurboFilter class="MarkerFilter">
+        <marker>AMQP_CLIENT</marker>
+        <onMatch>DENY</onMatch>
+    </TurboFilter>
+
+    <TurboFilter class="MarkerFilter">
+        <marker>COMMAND_PROCESSING</marker>
+        <onMatch>ACCEPT</onMatch>
+        <onMismatch>ALLOW</onMismatch>
+    </TurboFilter>
+
+    <appender name="STDOUT" class="ConsoleAppender">
+        <encoder class="PatternLayoutEncoder">
+            <pattern>%d{HH:mm:ss.SSS} [%marker] [%thread] %-5level %logger{36} -%kvp- %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- configuration pour tous les packages (y compris les dépendances : laisser level="WARN" même si c'est en rouge dans l'IDE) -->
+    <root>
+        <level value="WARN"/>
+        <appender-ref ref="STDOUT"/>
+    </root>
+    <!-- configuration du package tiw.is et des sous-packages associés -->
+    <!-- C'est ce niveau qu'il faut modifier pour augmenter / diminuer le niveau de filtrage pour l'application -->
+    <logger name="tiw.is" level="ERROR"/>
+
+    <!-- TUE toute la verbosité Hibernate -->
+    <logger name="org.hibernate" level="ERROR"/>
+    <logger name="org.hibernate.engine" level="ERROR"/>
+    <logger name="org.hibernate.jpa" level="ERROR"/>
+    <logger name="org.hibernate.tool" level="ERROR"/>
+    <logger name="org.hibernate.cfg" level="ERROR"/>
+    <logger name="org.hibernate.boot" level="ERROR"/>
+    <logger name="org.hibernate.service" level="ERROR"/>
+    <logger name="org.hibernate.envers" level="ERROR"/>
+
+    <!-- Les loggers précis qui t'embêtent -->
+    <logger name="org.hibernate.engine.transaction.jta.platform.internal" level="ERROR"/>
+    <logger name="org.hibernate.engine.jdbc.env.internal" level="ERROR"/>
+    <logger name="org.hibernate.jpa.internal.util" level="ERROR"/>
+    <logger name="org.hibernate.resource" level="ERROR"/>
+    <logger name="org.hibernate.loader" level="ERROR"/>
+
+
+</configuration>
