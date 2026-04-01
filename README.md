@@ -1,82 +1,56 @@
-# Sources de code pour les TP TIW - Intergiciels et Services 2025-2026
+# Pizza Management App
 
-Les différentes versions du code seront dans les branches nommées en fonction des TPs.
+A distributed pizza management system built with Java, demonstrating a microservices-oriented architecture, asynchronous messaging, and application monitoring.
 
-## Ce qui change au TP5
+## Features
 
-### Nouveaux projets
+- **Distributed Architecture**: Modular system with separated client, server, and domain-specific services.
+- **Asynchronous Messaging**: Utilizes RabbitMQ for reliable communication between services (e.g., dispatching pizza orders to Pizzaiolos).
+- **Monitoring & Observability**: Fully integrated with Prometheus and Grafana for real-time monitoring, metrics export, and KPI dashboards.
 
-- projet messaging : doit tourner tel quel
-- projet client : à adapter à votre code (voir plus bas)
+## Project Structure
 
-### Nouveaux fichiers à rajouter aux projets existants
+The repository is divided into several Maven modules:
 
-- projet root -> `prometheus.yml` : sera utilisé pour faire de la supervision du broker RabbiMQ (export de métriques)
-- projet pizzas -> `tiw.is.pizzas.handlers.CommandHandler` : à adapter à votre code (composant de l'annuaire qui dépend de `CommandRepository`)
-- projet pizzas -> `test/resources/logback-test.xml` (remplace `src/main/resources/logback.xml`)
-- projet pizzas -> `tiw.is.pizzas.dto.OrderedPizzaDto` : représente une pizza à préparer ; uniquement échangé par message AMQP entre pizzaiolo et `CommandHandler`
+- `client/`: Client application to execute predefined scenarios and interact with the server.
+- `pizzas/`: Core domain logic for managing pizza orders, inventory, and lifecycle.
+- `messaging/`: Messaging components and configurations for RabbitMQ integration (Publish/Subscribe, Fanout, Topic exchanges).
+- `server/`: Main application server handling incoming requests.
+- `base-processor/`, `context/`, `integration/`, `observer/`, `transaction/`, `web/`: Infrastructure, utilities, and cross-cutting concerns modules.
 
-### Fichiers existants modifiés qui doivent être adaptés dans votre code
+## Prerequisites
 
-- projet root -> `docker-compose.yaml` : ajouté un broker RabbitMQ + une chaîne d'outils de monitoring : Prometheus & Grafana 
-- projet root -> `pom.xml` : rajouté les projets messaging et client en tant que modules + dépendance à RabbitMQ
-- projet root -> `checkstyle.xml` : parce que bon...
-- projet pizzas -> `pom.xml` : rajouté la dépendance au projet messaging
-- projet pizzas -> `tiw.is.pizzas.entities.Command` : rajouté un booléen `pickedUp` et ses accesseurs
-- projet pizzas -> contrôleurs : j'ai rajouté des commentaires devant les nouvelles méthodes + fourni les méthodes `process()`
-- projet pizzas -> `tiw.is.pizzas.handlers.CommandService` :
-  - dépend de `CommandHandler`
-  - commentaires pour signaler les nouvelles méthodes appelées par les contrôleurs
-  - commentaire pour signaler une méthode modifiée (changement du workflow de validation)
+- **Java** (JDK 11 or higher recommended)
+- **Maven** (for building the project)
+- **Docker & Docker Compose** (for running RabbitMQ, Prometheus, and Grafana)
 
-### Fonctionnement du projet `client`
+## Getting Started
 
-- classe `App` : crée un serveur, le passe en paramètre à la classe `Client` et lance le scénario général dans la classe `Client` 
-- classe `Client` : déroule le scénario général en appelant les méthodes `runScenario()` des acteurs
-  - ces méthodes se déroulent dans des threads séparées
-  - le deuxième paramètre indique si l'appel est bloquant (on attend la fin du scénario) ou pas
-- package `actor` : définit les fonctionnalités offertes (scénarios) par les acteurs
-  - les scénarios sont définis sous forme d'`AtomicFunction`s (voir plus bas)
-  - un scénario est lié à l'interrogation d'une méthode du serveur
-  - l'interrogation d'un serveur positionne les paramètres et appelle la méthode `process()` ; il faudra probablement retirer le paramètre `transactional`
-  - la classe `Scenario` représente la façon d'exécuter une tâche : elle crée une thread à partir d'une `AtomicFunction` et l'exécute
-  - mais la classe `Scenario` est dans le package `actor` plutôt que `task` car elle expose des méthodes package-private
-  (on ne veut pas pouvoir exécuter des tâches "en dehors" des acteurs) 
-- classe `tiw.is.client.task.AtomicFunction`
-  - annotée avec `@FunctionalInterface` pour définir une lambda function qui correspond à une tâche
-  - expose une méthode qui permet de l'exécuter (`apply()`)
-  - la méthode `andThen()` n'est pas utilisée
+### 1. Start Infrastructure Dependencies
 
-## Réponse aux questions
+Start RabbitMQ broker and the monitoring stack (Prometheus & Grafana) using Docker Compose:
 
-### 1. Quel type d'exchange avez-vous utilisé ?
+```bash
+docker-compose up -d
+```
 
-Nous avons utilisé un exchange de type "direct" pour router les messages entre le client et le gestionnaire de commandes. 
-Cela permet de diriger les messages vers des files d'attente spécifiques en fonction de la clé de routage, qui correspond ici à l'identifiant de la commande.
+### 2. Build the Project
 
-### 2. Quelles instructions avez-vous utilisées côté producer et consumer pour mettre en place ce routage ?
+Compile and build all modules using Maven from the root directory:
 
-- Côté producer (le CommandHandler), nous avons utilisé la méthode `basicPublish` de la classe `Channel` pour envoyer les messages à l'exchange avec une clé de routage spécifique.
-- Côté consumer (le Pizzaiolo), nous avons utilisé la méthode `queueBind` pour lier la file d'attente du pizzaiolo à l'exchange avec la même clé de routage, afin de recevoir uniquement les messages qui lui sont destinés.
+```bash
+mvn clean install
+```
 
-### 3. Combien de topics avez-vous mis en place (3 ou 4) ? Quels sont les avantages de ce choix sur l'autre ?
+### 3. Run the Application
 
-Nous avons mis en place 2 topics : un pour les pizzas a préparer et un pour les pizzas prête.
+Start the main server, then run the client module to simulate operations and orders.
+*(Refer to individual module documentation or execution scripts for specific run commands).*
 
-### 4. Quel fonctionnement / mécanisme avez-vous utilisé ?
+## Monitoring & Management
 
-J'ai mis en place une queue pour gérer l'annonce d'une pizza en fanout (ANNOUNCE_PIZZA)
-Une queue en topic exchange pour gérer le claim d'une pizza par un pizzaiolo (CLAIM_PIZZA)
-Et une queue pour gérer l'assignation d'une pizza après le claim (ASSIGN_PIZZA)
+Once the Docker infrastructure is running, you can access the following services:
 
-### 6. Décrivez et collez une image d'un dashboard Grafana qui monitore les différentes informations indiquées en 6.1.
-
-![Dashboard Grafana](graphes.png)
-
-### 7. Proposez une solution (sans l'implémenter) permettant d'améliorer les KPI de la pizzéria.
-
-Pour améliorer les KPI de la pizzéria, nous pourrions implémenter un système de priorisation des commandes. 
-Cela permettrait de traiter en priorité des commandes "urgentes" par exemple : 
-- Client VIP
-- Commandes ayant dépassé un certain temps d'attente
-- Commandes spéciales, etc...
+- **Grafana Dashboard**: Monitor key metrics and pizzeria KPIs at `http://localhost:3000`
+- **Prometheus**: View raw metrics at `http://localhost:9090`
+- **RabbitMQ Management UI**: Inspect queues, exchanges, and messages at `http://localhost:15672`
